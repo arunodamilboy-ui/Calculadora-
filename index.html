@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Sharingan - Naruto Style</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        user-select: none;
+    }
+
+    body {
+        font-family: 'Segoe UI', 'Poppins', 'Orienta', monospace;
+        background: radial-gradient(ellipse at 20% 30%, #0a0f1a, #03060c);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Konoha estilo folhas caindo */
+    body::before {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="%23ff8c2e30" d="M50,30 Q55,45 50,60 Q45,45 50,30Z"/><path fill="%23ffaa4430" d="M30,70 Q38,60 45,70 Q38,80 30,70Z"/></svg>');
+        background-repeat: repeat;
+        background-size: 60px;
+        opacity: 0.2;
+        pointer-events: none;
+        animation: fall 20s linear infinite;
+    }
+
+    @keyframes fall {
+        0% { background-position: 0 -100px; }
+        100% { background-position: 0 1000px; }
+    }
+
+    /* efeito kunai no background */
+    .kunai-effect {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        background: repeating-linear-gradient(45deg, #00000010 0px, #00000010 2px, #ff770010 2px, #ff770010 8px);
+        z-index: 0;
+    }
+
+    .container {
+        background: linear-gradient(145deg, #1e1a1a, #0f0c0c);
+        padding: 25px 20px 25px 20px;
+        border-radius: 65px 35px 75px 35px;
+        box-shadow: 0 25px 40px rgba(0,0,0,0.8), inset 0 1px 2px rgba(255,120,0,0.2), 0 0 12px rgba(255, 100, 0, 0.6);
+        text-align: center;
+        border: 1px solid rgba(255, 140, 0, 0.6);
+        backdrop-filter: blur(2px);
+        transition: all 0.2s ease;
+        z-index: 2;
+        width: 340px;
+    }
+
+    /* relógio estilo pergaminho ninja */
+    #clock {
+        font-family: 'Courier New', monospace;
+        font-size: 28px;
+        font-weight: bold;
+        background: #000000aa;
+        padding: 10px 15px;
+        margin-bottom: 18px;
+        border-radius: 50px;
+        letter-spacing: 5px;
+        text-shadow: 0 0 6px #ff7700, 0 0 12px #ff5500;
+        color: #ffcc66;
+        backdrop-filter: blur(10px);
+        box-shadow: inset 0 0 10px #ff880044, 0 8px 12px rgba(0,0,0,0.3);
+        border: 1px solid #ffaa55;
+        transition: 0.3s;
+        word-break: keep-all;
+    }
+
+    /* display sharingan olho */
+    #display {
+        width: 100%;
+        height: 65px;
+        font-size: 28px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        text-align: right;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 30px;
+        background: #010101dd;
+        color: #ffbb77;
+        font-family: 'Orbitron', monospace;
+        letter-spacing: 2px;
+        box-shadow: inset 0 0 8px #ff9900, 0 5px 10px rgba(0,0,0,0.5);
+        border-bottom: 3px solid #ff8800;
+        transition: all 0.2s;
+        cursor: default;
+    }
+
+    .buttons {
+        display: grid;
+        grid-template-columns: repeat(4, 70px);
+        gap: 12px;
+        justify-content: center;
+        margin-top: 10px;
+    }
+
+    button {
+        height: 65px;
+        font-size: 24px;
+        font-weight: bold;
+        border: none;
+        border-radius: 20px;
+        cursor: pointer;
+        background: radial-gradient(circle at 30% 20%, #2c2418, #1f1a14);
+        color: #ffc285;
+        box-shadow: 0 6px 0 #7a3e0b;
+        transition: 0.08s linear;
+        font-family: 'Segoe UI', 'Naruto', monospace;
+        text-shadow: 0 1px 0 #00000066;
+        border-bottom: 1px solid #ff9744;
+    }
+
+    button:active {
+        transform: translateY(3px);
+        box-shadow: 0 2px 0 #7a3e0b;
+    }
+
+    button:hover {
+        background: radial-gradient(circle at 30% 20%, #3f3322, #2b231c);
+        color: #ffdfaa;
+        box-shadow: 0 6px 0 #b55e1a;
+        text-shadow: 0 0 4px #ffa500;
+    }
+
+    /* estilos especiais para simbolos ninja */
+    .equal {
+        background: radial-gradient(circle at 30% 30%, #ff8c33, #cc5a00);
+        color: #fff0cc;
+        box-shadow: 0 6px 0 #793d00;
+        text-shadow: 0 0 5px gold;
+        font-size: 28px;
+    }
+
+    .clear {
+        background: radial-gradient(circle at 30% 30%, #a32222, #631010);
+        color: #ffc4c4;
+        box-shadow: 0 6px 0 #3a0c0c;
+    }
+
+    /* símbolo especial para o botão de rasengan (opcional) */
+    button:nth-child(3) {
+        font-weight: bold;
+        position: relative;
+    }
+
+    /* faixa sharingan girando no relógio */
+    @keyframes sharinganSpin {
+        0% { text-shadow: 0 0 2px red, 0 0 5px orange; transform: rotate(0deg);}
+        100% { text-shadow: 0 0 12px crimson, 0 0 20px darkorange; transform: rotate(360deg);}
+    }
+
+    .sharingan-glow {
+        animation: sharinganGlowPulse 1s infinite;
+    }
+
+    @keyframes sharinganGlowPulse {
+        0% { text-shadow: 0 0 3px #ff6600, 0 0 8px #ff3300; letter-spacing: 4px;}
+        50% { text-shadow: 0 0 16px #ffaa33, 0 0 25px #ff3300; letter-spacing: 6px;}
+        100% { text-shadow: 0 0 3px #ff6600, 0 0 8px #ff3300; letter-spacing: 4px;}
+    }
+
+    /*  ANIMAÇÃO NARUTO - kurama selo */
+    .seal-mark {
+        position: absolute;
+        bottom: 10px;
+        right: 15px;
+        font-size: 24px;
+        opacity: 0.5;
+        font-family: monospace;
+        color: #ff884d;
+        text-shadow: 0 0 3px red;
+        pointer-events: none;
+        z-index: 3;
+    }
+
+    /* efeito de fumaça chakra ao clicar */
+    .chakra-burst {
+        position: fixed;
+        background: radial-gradient(circle, #ffaa33, #ff5500);
+        border-radius: 50%;
+        width: 80px;
+        height: 80px;
+        pointer-events: none;
+        transform: scale(0);
+        animation: burstAnim 0.5s ease-out forwards;
+        z-index: 9999;
+    }
+
+    @keyframes burstAnim {
+        0% { transform: scale(0); opacity: 0.8; background: #ffaa55; }
+        100% { transform: scale(2.5); opacity: 0; background: #ff3300; }
+    }
+
+    /* rolagem de kunai no fundo extra */
+    @keyframes slideKunai {
+        0% { transform: translateX(-150px) rotate(-20deg); opacity: 0.2;}
+        100% { transform: translateX(130vw) rotate(30deg); opacity: 0;}
+    }
+
+    /* texto manda */
+    .ramen-icon {
+        font-size: 18px;
+        margin-top: 12px;
+        color: #ffac44;
+        opacity: 0.7;
+        letter-spacing: 2px;
+    }
+
+    /* adaptação responsiva */
+    @media (max-width: 450px) {
+        .buttons { grid-template-columns: repeat(4, 65px); gap: 8px; }
+        button { height: 58px; font-size: 20px; }
+        .container { width: 300px; padding: 16px; }
+        #display { font-size: 24px; }
+    }
+</style>
+</head>
+<body>
+<div class="kunai-effect"></div>
+<div class="container">
+    <div id="clock">     --:--:--</div>
+    <input type="text" id="display" disabled placeholder="0">
+    <div class="buttons">
+        <button onclick="clearDisplay()" class="clear">C</button>
+        <button onclick="append('/')">÷</button>
+        <button onclick="append('*')">✕</button>
+        <button onclick="append('-')">−</button>
+
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button onclick="append('+')">+</button>
+
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button onclick="calculate()" class="equal">=</button>
+
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button onclick="append('0')">0</button>
+    </div>
+    <div class="ramen-icon">⚡🍜 Sharingan Mode 🌀</div>
+</div>
+<div class="seal-mark">九尾 | 封印</div>
+
+<script>
+    // Efeito visual de chakra ao clicar em qualquer botão
+    function createChakraBurst(x, y) {
+        const burst = document.createElement('div');
+        burst.classList.add('chakra-burst');
+        burst.style.left = (x - 40) + 'px';
+        burst.style.top = (y - 40) + 'px';
+        document.body.appendChild(burst);
+        setTimeout(() => { burst.remove(); }, 500);
+    }
+
+    // capturar todos os botões e adicionar efeito de clique chakra
+    function addChakraEffectToButtons() {
+        const btns = document.querySelectorAll('button');
+        btns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                createChakraBurst(centerX, centerY);
+                // pequeno efeito sonoro imaginário (vibração)
+                btn.style.transform = 'scale(0.98)';
+                setTimeout(() => { btn.style.transform = ''; }, 100);
+            });
+        });
+    }
+
+    // Funções da calculadora com segurança extra e tratamento Naruto
+    function append(value) {
+        let display = document.getElementById("display");
+        let current = display.value;
+        // Impedir múltiplos operadores consecutivos sem números (evita eval quebrar)
+        if (isOperator(value) && (current === "" || isOperator(current.slice(-1)))) {
+            // substituir último operador se existir
+            if (isOperator(current.slice(-1))) {
+                display.value = current.slice(0, -1) + value;
+            }
+            return;
+        }
+        // se current é 0 e digita numero, substitui (evita zeros à esquerda desnecessários)
+        if (current === "0" && !isOperator(value) && value !== '.') {
+            display.value = value;
+        } else {
+            display.value += value;
+        }
+    }
+
+    function isOperator(char) {
+        return ['+', '-', '*', '/'].includes(char);
+    }
+
+    function clearDisplay() {
+        let display = document.getElementById("display");
+        display.value = "";
+        // feedback estilo naruto - small ripple mental
+        let clockDiv = document.getElementById("clock");
+        clockDiv.style.transform = "scale(1.02)";
+        setTimeout(() => { clockDiv.style.transform = ""; }, 150);
+    }
+
+    function calculate() {
+        let display = document.getElementById("display");
+        let expr = display.value;
+        if (expr.trim() === "") {
+            display.value = "0";
+            return;
+        }
+        // substitui divisão por segurança e impede códigos maliciosos - somente expressões seguras
+        try {
+            // expressão permitida apenas numeros, operadores, pontos
+            if (!/^[\d+\-*/%.()\s]+$/.test(expr) && !/^[\d+\-*/%.()\s]+$/.test(expr.replace(/×/g, '*').replace(/÷/g, '/'))) {
+                throw new Error("Técnica proibida!");
+            }
+            let sanitized = expr.replace(/×/g, '*').replace(/÷/g, '/');
+            let result = eval(sanitized);
+            if (result === undefined || !isFinite(result)) {
+                throw new Error("Chakra infinito");
+            }
+            // Limitar casas decimais e tratar decimais
+            result = parseFloat(result.toFixed(8));
+            display.value = result;
+            // efeito sharingan de sucesso
+            triggerRasenganGlow();
+        } catch (error) {
+            display.value = "Erro";
+            alert("⚡ Jutsu falhou! Expressão inválida ⚡");
+            setTimeout(() => {
+                if (display.value === "Erro") display.value = "";
+            }, 1000);
+        }
+    }
+
+    function triggerRasenganGlow() {
+        const clockElem = document.getElementById("clock");
+        clockElem.style.animation = 'none';
+        clockElem.offsetHeight;
+        clockElem.style.animation = 'sharinganGlowPulse 0.4s ease-in-out 2';
+        setTimeout(() => {
+            clockElem.style.animation = '';
+        }, 800);
+    }
+
+    // Relógio com tema de Konoha + efeito tomoe
+    function updateClock() {
+        const now = new Date();
+        let h = String(now.getHours()).padStart(2, '0');
+        let m = String(now.getMinutes()).padStart(2, '0');
+        let s = String(now.getSeconds()).padStart(2, '0');
+        let clockElem = document.getElementById("clock");
+        let timeStr = `${h}:${m}:${s}`;
+        clockElem.innerText = timeStr;
+        
+        // A cada segundo, pequena variação de brilho "sharingan", mas sem exageros
+        let intensity = (parseInt(s) % 10) / 10;
+        let glowColor = `rgba(255, 100, 30, ${0.3 + intensity * 0.4})`;
+        clockElem.style.boxShadow = `0 0 12px ${glowColor}, inset 0 0 8px #ff7700`;
+        
+        // efeito especial meia-noite e meio-dia (selo especial)
+        if (h === "12" && s === "00") {
+            clockElem.style.textShadow = "0 0 15px crimson, 0 0 25px darkorange";
+        } else if (h === "00" && s === "00") {
+            clockElem.style.textShadow = "0 0 12px #ff6622, 0 0 20px #ff3300";
+        } else {
+            clockElem.style.textShadow = "0 0 6px #ff7700, 0 0 12px #ff5500";
+        }
+    }
+
+    // previnir eval malicioso com segurança extra
+    window.append = append;
+    window.clearDisplay = clearDisplay;
+    window.calculate = calculate;
+
+    // Adicionar animações extras e sons visuais - cliques com simbolos Sharingan
+    function addKeyboardSupport() {
+        window.addEventListener('keydown', (e) => {
+            const key = e.key;
+            const validKeys = ['0','1','2','3','4','5','6','7','8','9','+','-','*','/','Enter','Backspace','Delete','Escape','c','C'];
+            if (validKeys.includes(key)) {
+                e.preventDefault();
+                if (key === 'Enter') {
+                    calculate();
+                } else if (key === 'Backspace' || key === 'Delete') {
+                    let disp = document.getElementById("display");
+                    disp.value = disp.value.slice(0, -1);
+                } else if (key === 'Escape' || key === 'c' || key === 'C') {
+                    clearDisplay();
+                } else {
+                    append(key);
+                }
+                // efeito kunai visual
+                const x = Math.random() * window.innerWidth;
+                const y = Math.random() * window.innerHeight;
+                createChakraBurst(x, y);
+            }
+        });
+    }
+
+    // compartilhar e criar efeitos dinâmicos de kunai voador
+    let kunaiInterval;
+    function startKunaiFloating() {
+        kunaiInterval = setInterval(() => {
+            let kunai = document.createElement('div');
+            kunai.innerText = '⚔️';
+            kunai.style.position = 'fixed';
+            kunai.style.fontSize = '22px';
+            kunai.style.left = Math.random() * 100 + '%';
+            kunai.style.top = '-30px';
+            kunai.style.opacity = '0.4';
+            kunai.style.pointerEvents = 'none';
+            kunai.style.zIndex = '0';
+            kunai.style.transition = 'transform 3s linear';
+            kunai.style.filter = 'drop-shadow(0 0 3px orange)';
+            document.body.appendChild(kunai);
+            let move = setInterval(() => {
+                let topVal = parseFloat(kunai.style.top);
+                if (topVal > window.innerHeight + 50) {
+                    clearInterval(move);
+                    kunai.remove();
+                } else {
+                    kunai.style.top = (topVal + 6) + 'px';
+                    kunai.style.transform = `rotate(${topVal}deg)`;
+                }
+            }, 30);
+            setTimeout(() => {
+                if(kunai && kunai.remove) kunai.remove();
+            }, 7000);
+        }, 5000);
+    }
+
+    // efeito especial - quando a página carrega, selo manda
+    window.onload = () => {
+        addChakraEffectToButtons();
+        addKeyboardSupport();
+        startKunaiFloating();
+        updateClock();
+        setInterval(updateClock, 1000);
+        // efeito inicial display vazio mas com placeholder ninja
+        let display = document.getElementById("display");
+        display.value = "";
+        // exibir sharingan no título do documento
+        let originalTitle = document.title;
+        let titleInterval = setInterval(() => {
+            if(document.title.includes("Sharingan")) {
+                document.title = "🍥 Calculadora Ninja 🍜";
+            } else {
+                document.title = "🌀 Sharingan Calc 🌀";
+            }
+        }, 2000);
+        setTimeout(() => clearInterval(titleInterval), 20000);
+        
+        // Estilo extra: bordas piscam de leve a cada carga de clock
+        const container = document.querySelector('.container');
+        setInterval(() => {
+            let r = Math.sin(Date.now() / 800) * 3;
+            container.style.boxShadow = `0 0 15px rgba(255,120,0,${0.3 + Math.sin(Date.now()/1500)*0.2})`;
+        }, 200);
+    };
+    
+    // Prevenir valores duplicados com operadores no início
+    function append(value) {
+        let display = document.getElementById("display");
+        let current = display.value;
+        if (current === "" && (value === '*' || value === '/' || value === '+' || value === '-')) {
+            // não permite iniciar com operadores a menos que seja '-'
+            if(value !== '-') return;
+        }
+        // substituir se ultimo caractere for operador e digitar outro operador
+        if (isOperator(value) && isOperator(current.slice(-1))) {
+            display.value = current.slice(0, -1) + value;
+            return;
+        }
+        // prevenção de múltiplos pontos decimais em um número (simples verificação)
+        if (value === '.') {
+            let parts = current.split(/[\+\-\*\/]/);
+            let lastPart = parts[parts.length-1];
+            if (lastPart.includes('.')) return;
+        }
+        if (current === "0" && value !== '.' && !isOperator(value)) {
+            display.value = value;
+        } else {
+            display.value += value;
+        }
+    }
+
+    window.append = append;
+</script>
+</body>
+</html>
